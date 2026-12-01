@@ -87,6 +87,18 @@ func getenv(key, fallback string) string {
 	return value
 }
 
+// majorVersionUnderTest returns the Agent major version the pipeline is
+// testing, from the MAJOR_VERSION variable (default 7). The datadog-agent
+// deploy pipelines set MAJOR_VERSION=6 when testing an Agent 6 release
+// candidate, in which case the testing repositories contain the Agent 6
+// packages of that pipeline.
+func majorVersionUnderTest() int {
+	if getenv("MAJOR_VERSION", "") == "6" {
+		return 6
+	}
+	return 7
+}
+
 type linuxInstallerTestSuite struct {
 	e2e.BaseSuite[environments.Host]
 	baseName        string
@@ -109,7 +121,13 @@ func (s *linuxInstallerTestSuite) InstallAgent(agentVersion int, extraParam ...s
 	}
 
 	extraParamLength := len(extraParam)
-	if agentVersion == 7 && extraParamLength == 0 {
+	// Point the install script at the pipeline testing repositories only for
+	// the Agent major version under test: installs of other versions (e.g. the
+	// Agent 7 step of TestUpgrade6Suite) go through the production
+	// repositories, whose layout is derived from the requested major version.
+	// Extra parameters are used to pin a version that only exists in the
+	// production repositories, so they also disable the testing repositories.
+	if agentVersion == majorVersionUnderTest() && extraParamLength == 0 {
 		if val, ok := os.LookupEnv("TESTING_YUM_VERSION_PATH"); ok {
 			scriptEnvVariable = scriptEnvVariable + fmt.Sprintf(" TESTING_YUM_VERSION_PATH='%s'", val)
 		}

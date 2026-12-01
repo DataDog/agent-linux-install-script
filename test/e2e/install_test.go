@@ -32,7 +32,7 @@ func TestInstallSuite(t *testing.T) {
 }
 
 func (s *installTestSuite) TestInstall() {
-	s.InstallAgent(7)
+	s.InstallAgent(majorVersionUnderTest())
 	s.assertInstallScript(true)
 	s.addExtraIntegration()
 	s.uninstall()
@@ -42,7 +42,7 @@ func (s *installTestSuite) TestInstall() {
 }
 
 func (s *installTestSuite) TestInstallOnly() {
-	s.InstallAgent(7, "DD_INSTALL_ONLY=true", "Install Only")
+	s.InstallAgent(majorVersionUnderTest(), "DD_INSTALL_ONLY=true", "Install Only")
 	s.assertInstallScript(false)
 	s.addExtraIntegration()
 	s.uninstall()
