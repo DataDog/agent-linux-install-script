@@ -21,6 +21,9 @@ func TestUpgrade5Suite(t *testing.T) {
 	if flavor != "datadog-agent" {
 		t.Skipf("%s not supported on Agent 5", flavor)
 	}
+	if majorVersionUnderTest() == 6 {
+		t.Skip("upgrading from Agent 5 to Agent 7 is out of scope when testing Agent 6")
+	}
 	stackName := fmt.Sprintf("upgrade5-%s-%s-%s", flavor, platform, getenv("CI_PIPELINE_ID", "dev"))
 	t.Run(stackName, func(t *testing.T) {
 		t.Logf("We will upgrade 5 %s with install_script on %s", flavor, platform)

@@ -18,6 +18,9 @@ type upgrade7TestSuite struct {
 }
 
 func TestUpgrade7Suite(t *testing.T) {
+	if majorVersionUnderTest() == 6 {
+		t.Skip("upgrading to Agent 7 is out of scope when testing Agent 6")
+	}
 	stackName := fmt.Sprintf("upgrade7-%s-%s-%s", flavor, platform, getenv("CI_PIPELINE_ID", "dev"))
 	t.Run(stackName, func(t *testing.T) {
 		t.Logf("We will upgrade 7 %s with install_script on %s", flavor, platform)
