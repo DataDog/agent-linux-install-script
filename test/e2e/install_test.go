@@ -19,6 +19,9 @@ type installTestSuite struct {
 }
 
 func TestInstallSuite(t *testing.T) {
+	if majorVersionUnderTest() == 6 && flavor != "datadog-agent" {
+		t.Skipf("%s not supported on Agent 6", flavor)
+	}
 	stackName := fmt.Sprintf("install-%s-%s-%s", flavor, platform, getenv("CI_PIPELINE_ID", "dev"))
 	t.Run(stackName, func(t *testing.T) {
 		t.Logf("We will install %s with install_script on %s", flavor, platform)
