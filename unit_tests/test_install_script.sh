@@ -495,6 +495,30 @@ testLogsConfigProcessCollectAll() {
   assertEquals "$(sudo yq eval '.logs_config.auto_multi_line_detection' $config_file)" "true"
 }
 
+### update_gpu
+testGpuEnabled() {
+  sudo cp ${config_file}.example $config_file
+  update_gpu "sudo" $config_file "true"
+  update_gpu "sudo" $config_file "true"
+  yamllint -c "$yaml_config" --no-warnings $config_file
+  assertEquals 0 $?
+  assertEquals "$(sudo yq eval '.gpu.enabled' $config_file)" "true"
+}
+testGpuDisabledOrUnset() {
+  for enabled in "false" ""; do
+    sudo cp ${config_file}.example $config_file
+    update_gpu "sudo" $config_file "$enabled"
+    sudo cmp -s ${config_file}.example $config_file
+    assertEquals 0 $?
+  done
+}
+testGpuPreservesOtherOptions() {
+  printf "gpu:\n  enabled: false\n  extra: keep\n" | sudo tee $config_file > /dev/null
+  update_gpu "sudo" $config_file "true"
+  assertEquals "$(sudo yq eval '.gpu.enabled' $config_file)" "true"
+  assertEquals "$(sudo yq eval '.gpu.extra' $config_file)" "keep"
+}
+
 ### Test update_par function
 testParDisabled() {
   sudo rm $config_file 2> /dev/null

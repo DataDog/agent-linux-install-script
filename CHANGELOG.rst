@@ -5,6 +5,8 @@ Release Notes
 Unreleased
 ================
 
+- Add DD_GPU_ENABLED option to enable GPU Monitoring
+
 1.49.0
 ================
 
