@@ -1026,6 +1026,11 @@ if [ -n "$DD_SYSTEM_PROBE_NETWORK_ENABLED" ]; then
   npm_enabled=$DD_SYSTEM_PROBE_NETWORK_ENABLED
 fi
 
+gpu_enabled=
+if [ -n "$DD_GPU_ENABLED" ]; then
+  gpu_enabled=$DD_GPU_ENABLED
+fi
+
 agent_flavor="datadog-agent"
 if [ -n "$DD_AGENT_FLAVOR" ]; then
     agent_flavor=$DD_AGENT_FLAVOR #Eg: datadog-iot-agent
@@ -2251,6 +2256,14 @@ EOF
     printf "\033[34m\n* network_config configuration already exists in $config_file, skipping the update.\n\033[0m\n"
   fi
 }
+function update_gpu(){
+  local sudo_cmd="$1"
+  local config_file="$2"
+  local gpu_enabled="$3"
+  if [ "$gpu_enabled" == "true" ]; then
+    set_config_option "$sudo_cmd" "$config_file" "gpu" "enabled" "true"
+  fi
+}
 function update_logs_config_process_collect_all(){
   local sudo_cmd="$1"
   local config_file="$2"
@@ -2521,6 +2534,7 @@ elif [ ! "$no_agent" ]; then
     fi
     update_remote_updates "$sudo_cmd" "$remote_updates" "$config_file"
     update_par "$sudo_cmd" "$config_file" "$par_enabled" "$par_actions_allowlist" "$par_api_key_only_enrollment" "$par_split_enabled"
+    update_gpu "$sudo_cmd" "$config_file" "$gpu_enabled"
   fi
 
   # DD_LOGS_CONFIG_PROCESS_COLLECT_ALL needs discovery to be enabled
